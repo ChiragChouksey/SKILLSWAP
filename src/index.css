@@ -109,3 +109,8 @@ html.light .divider-gold {
 }
 html.light ::-webkit-scrollbar-track { background: #eef7ee; }
 html.light ::-webkit-scrollbar-thumb { background: #bcd8bc; border-color: #eef7ee; }
+
+html.light .hero-3d-wrap canvas {
+  filter: hue-rotate(98deg) saturate(0.85) brightness(1.04);
+  transition: filter 0.6s ease;
+}

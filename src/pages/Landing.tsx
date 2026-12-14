@@ -176,22 +176,14 @@ export default function Landing() {
             initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1, delay: 0.25 }}
-            className="relative h-[380px] sm:h-[480px] lg:h-[620px]"
+            className="hero-3d-wrap relative h-[380px] sm:h-[480px] lg:h-[620px]"
           >
             <Hero3D className="h-full w-full" />
             <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-ink-900/70 px-4 py-1.5 text-[11px] text-mist backdrop-blur">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold" />
               Live 3D · drag-free cinematic render
             </div>
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.9 }}
-              className="absolute -bottom-8 right-0 hidden w-56 xl:block"
-            >
-              <ImageReveal a={IMG.campusA} b={IMG.campusB} alt="Students swapping skills" className="h-36 w-full shadow-card" />
-              <p className="mt-2 text-center text-[10px] uppercase tracking-widest text-mist/60">Move your cursor — campus life, revealed</p>
-            </motion.div>
+
           </motion.div>
         </div>
 
