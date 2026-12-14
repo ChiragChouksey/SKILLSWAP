@@ -53,14 +53,14 @@ export function ProximitySwap({ a, b, alt, className }: { a: string; b: string; 
         src={a}
         alt={alt}
         loading="lazy"
-        className={cn('absolute inset-0 h-full w-full object-cover', fade, on && 'scale-105 opacity-0')}
+        className={cn('absolute inset-0 h-full w-full object-cover', fade, on && 'opacity-0')}
       />
       <img
         src={b}
         alt=""
         aria-hidden
         loading="lazy"
-        className={cn('absolute inset-0 h-full w-full object-cover', fade, on ? 'scale-100 opacity-100' : 'scale-105 opacity-0')}
+        className={cn('absolute inset-0 h-full w-full object-cover', fade, on ? 'opacity-100' : 'opacity-0')}
       />
     </div>
   )
