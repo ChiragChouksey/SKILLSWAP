@@ -1,0 +1,80 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-ink-950 text-cream font-sans antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 80% -10%, rgba(214, 181, 109, 0.06), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgba(214, 181, 109, 0.04), transparent 60%);
+}
+
+::selection {
+  background: rgba(214, 181, 109, 0.35);
+  color: #fff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #0d0d0d;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2a2a;
+  border-radius: 8px;
+  border: 2px solid #0d0d0d;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8f7440;
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/[0.03] backdrop-blur-xl border border-white/[0.07];
+  }
+  .glass-strong {
+    @apply bg-ink-900/80 backdrop-blur-2xl border border-gold/15;
+  }
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-gold-soft via-gold to-gold-soft px-6 py-3 text-sm font-semibold text-ink-950 transition-all duration-300 hover:shadow-gold hover:brightness-110 active:scale-[0.98];
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-6 py-3 text-sm font-medium text-cream transition-all duration-300 hover:border-gold/50 hover:text-gold-light;
+  }
+  .card {
+    @apply rounded-2xl border border-white/[0.06] bg-ink-850/70 backdrop-blur-sm transition-all duration-300;
+  }
+  .input {
+    @apply w-full rounded-xl border border-white/10 bg-ink-900/80 px-4 py-2.5 text-sm text-cream placeholder-mist/60 outline-none transition-colors focus:border-gold/60 focus:ring-1 focus:ring-gold/30;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-mist;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-mist;
+  }
+}
+
+.text-gold-gradient {
+  background: linear-gradient(120deg, #E8D6A3 0%, #D6B56D 45%, #BFA46A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.divider-gold {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(214, 181, 109, 0.5), transparent);
+}
