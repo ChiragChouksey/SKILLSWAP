@@ -9,7 +9,7 @@ import type { Offer } from '../../types'
 type SortKey = 'default' | 'credits-asc' | 'rating-desc'
 
 export default function Marketplace() {
-  const { state, mentorRating } = useSkillSwap()
+  const { state, offerRating, bookingsOf } = useSkillSwap()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<string>('All')
   const [level, setLevel] = useState<string>('All')
@@ -28,9 +28,9 @@ export default function Marketplace() {
     })
     if (sort === 'credits-asc') list = [...list].sort((a, b) => a.credits - b.credits)
     if (sort === 'rating-desc')
-      list = [...list].sort((a, b) => mentorRating(b.mentorId).avg - mentorRating(a.mentorId).avg)
+      list = [...list].sort((a, b) => offerRating(b.id).avg - offerRating(a.id).avg || offerRating(b.id).count - offerRating(a.id).count)
     return list
-  }, [state.offers, state.members, query, category, level, sort, mentorRating])
+  }, [state.offers, state.members, query, category, level, sort, offerRating])
 
   const activeFilterCount = (category !== 'All' ? 1 : 0) + (level !== 'All' ? 1 : 0)
 
@@ -90,6 +90,21 @@ export default function Marketplace() {
       </div>
 
       <div className={cn('mb-6', !showFilters && 'hidden sm:block')}>{filters}</div>
+
+      {/* Recommended for you */}
+      {(() => {
+        const bookedCats = new Set(bookingsOf(state.currentMemberId).map((b) => state.offers.find((o) => o.id === b.offerId)?.category).filter(Boolean))
+        const recs = state.offers.filter((o) => bookedCats.has(o.category) && o.mentorId !== state.currentMemberId).slice(0, 3)
+        if (!recs.length) return null
+        return (
+          <div className="mb-6">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-gold/70">Recommended for you</p>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {recs.map((o) => <SkillCard key={o.id} offer={o} onBook={setBookOffer} compact />)}
+            </div>
+          </div>
+        )
+      })()}
 
       {/* Results */}
       {results.length === 0 ? (

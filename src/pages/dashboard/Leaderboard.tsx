@@ -16,7 +16,7 @@ export default function Leaderboard() {
       const rating = mentorRating(m.id)
       const offers = state.offers.filter((o) => o.mentorId === m.id).length
       return { member: m, earnings, sessions, rating, offers }
-    }).sort((a, b) => b.earnings - a.earnings || b.sessions - a.sessions || b.rating.avg - a.rating.avg)
+    }).sort((a, b) => b.sessions - a.sessions || b.earnings - a.earnings || b.rating.avg - a.rating.avg)
   }, [state.members, state.bookings, state.offers, ledgerOf, mentorRating])
 
   return (
@@ -24,7 +24,7 @@ export default function Leaderboard() {
       <div className="mb-6">
         <p className="text-xs uppercase tracking-widest text-gold/70">Leaderboard</p>
         <h1 className="mt-1 font-display text-3xl font-semibold text-cream">Mentor Leaderboard</h1>
-        <p className="mt-1 text-sm text-mist">Ranked by credits earned as a mentor.</p>
+        <p className="mt-1 text-sm text-mist">Ranked by completed sessions, then credits earned.</p>
       </div>
 
       <div className="card overflow-hidden">

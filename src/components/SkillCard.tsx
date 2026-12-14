@@ -15,9 +15,9 @@ const CATEGORY_ICONS: Record<string, string> = {
 }
 
 export function SkillCard({ offer, onBook, compact = false }: { offer: Offer; onBook?: (offer: Offer) => void; compact?: boolean }) {
-  const { state, memberById, mentorRating } = useSkillSwap()
+  const { state, memberById, offerRating } = useSkillSwap()
   const mentor = memberById(offer.mentorId)
-  const rating = mentorRating(offer.mentorId)
+  const rating = offerRating(offer.id)
   const [now] = useState(() => new Date())
 
   const open = useMemo(() => openSlotCount(offer, state.bookings as Booking[], now), [offer, state.bookings, now])

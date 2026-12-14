@@ -1,7 +1,7 @@
 import type { AppState, Booking, CommunityEvent, LedgerEntry, Member, Offer } from '../types'
 import { bookingCode, overlaps, slotKeyFor, slotStartDate, uid } from './utils'
 
-export type EngineResult = { ok: true; state: AppState } | { ok: false; error: string }
+export type EngineResult = { ok: true; state: AppState; bookingId?: string } | { ok: false; error: string }
 
 export function computeBalance(state: AppState, memberId: string): number {
   return state.ledger.filter((t) => t.memberId === memberId).reduce((s, t) => s + t.amount, 0)
@@ -86,6 +86,7 @@ export function bookSession(state: AppState, offerId: string, slotKey: string, l
 
   return {
     ok: true,
+    bookingId: booking.id,
     state: {
       ...state,
       bookings: [...state.bookings, booking],
@@ -211,8 +212,8 @@ export function createOfferState(
     return fail('Title and description are required.')
   if (!Number.isInteger(data.credits) || data.credits < 1 || data.credits > 5)
     return fail('Credit cost must be a whole number between 1 and 5.')
-  if (data.durationMin < 15 || data.durationMin > 480)
-    return fail('Duration must be between 15 and 480 minutes.')
+  if (data.durationMin !== 30 && data.durationMin !== 60)
+    return fail('Duration must be either 30 or 60 minutes.')
   const validSlots = data.slots.filter((t) => slotStartDate(t).getTime() > Date.now())
   if (!validSlots.length) return fail('At least one valid future time slot is required.')
 

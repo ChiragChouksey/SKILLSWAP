@@ -7,7 +7,7 @@ import { EmptyState } from './Overview'
 import { cn, fmtDateTime } from '../../lib/utils'
 import type { Booking } from '../../types'
 
-type Tab = 'upcoming' | 'past' | 'all'
+type Tab = 'upcoming' | 'past' | 'all' | 'calendar'
 
 export default function Sessions() {
   const { state, bookingsOf, cancelBooking, rateBooking } = useSkillSwap()
@@ -42,7 +42,7 @@ export default function Sessions() {
           <p className="mt-1 text-sm text-mist">Every booking you've made as a learner.</p>
         </div>
         <div className="flex gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
-          {(['upcoming', 'past', 'all'] as Tab[]).map((t) => (
+          {(['upcoming', 'past', 'all', 'calendar'] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -57,7 +57,9 @@ export default function Sessions() {
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {tab === 'calendar' ? (
+        <CalendarView />
+      ) : filtered.length === 0 ? (
         <div className="card"><EmptyState text="Nothing here yet." /></div>
       ) : (
         <div className="space-y-4">
@@ -166,6 +168,39 @@ function RatingInput({ onPick }: { onPick: (r: number) => void }) {
           <Star size={20} className={cn(i <= hover ? 'fill-gold text-gold' : 'text-white/20')} />
         </button>
       ))}
+    </div>
+  )
+}
+
+
+function CalendarView() {
+  const { state, bookingsOf, offerById } = useSkillSwap()
+  const bookings = bookingsOf(state.currentMemberId).filter((b) => b.status === 'Booked')
+  const days = useMemo(() => {
+    const out: Date[] = []
+    const d = new Date(); d.setHours(0, 0, 0, 0)
+    for (let i = 0; i < 7; i++) { out.push(new Date(d)); d.setDate(d.getDate() + 1) }
+    return out
+  }, [])
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+      {days.map((day) => {
+        const dayKey = day.toDateString()
+        const items = bookings.filter((b) => new Date(b.startISO).toDateString() === dayKey)
+        return (
+          <div key={dayKey} className="card min-h-[120px] p-3">
+            <p className={cn('mb-2 text-[11px] font-semibold uppercase tracking-wide', day.toDateString() === new Date().toDateString() ? 'text-gold-light' : 'text-mist')}>{day.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</p>
+            <div className="space-y-1.5">
+              {items.map((b) => (
+                <div key={b.id} className="rounded-lg border border-gold/25 bg-gold/[0.07] px-2 py-1.5">
+                  <p className="truncate text-[11px] font-medium text-cream">{new Date(b.startISO).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · {offerById(b.offerId)?.title}</p>
+                </div>
+              ))}
+              {items.length === 0 && <p className="text-[10px] text-mist/50">No sessions</p>}
+            </div>
+          </div>
+        )
+      })}
     </div>
   )
 }

@@ -2,7 +2,7 @@ import type {
   ActivityPost, AppState, Booking, Circle, CommunityEvent, LearningGoal,
   LedgerEntry, Match, Member, Offer, Resource, Roadmap, SlotTemplate, StudyGroup,
 } from '../types'
-import { bookingCode, slotKeyFor, uid } from '../lib/utils'
+import { bookingCode, slotKeyFor, slotStartDate, uid } from '../lib/utils'
 
 const now = new Date()
 const daysAgo = (n: number, h = 16, m = 0) => {
@@ -37,19 +37,19 @@ const members: Member[] = [
 
 const offers: Offer[] = [
   { id: 'o-figma', mentorId: 'm-priya', title: 'Figma UI/UX Design', category: 'Design', level: 'Intermediate', durationMin: 60, credits: 4, description: 'Master frames, auto-layout, prototyping and design handoff in Figma. Bring your curiosity — leave with a portfolio-ready flow.', slots: COMMON, createdAt: iso(now) },
-  { id: 'o-python', mentorId: 'm-chirag', title: 'Python for Beginners', category: 'Programming', level: 'Beginner', durationMin: 45, credits: 3, description: 'Variables, loops, functions and real mini-projects. No prior experience needed — just bring a laptop.', slots: COMMON, createdAt: iso(now) },
-  { id: 'o-ml', mentorId: 'm-aman', title: 'Machine Learning Basics', category: 'Data & AI', level: 'Advanced', durationMin: 90, credits: 5, description: 'Supervised learning, model evaluation and a hands-on first model. For students ready to go beyond tutorials.', slots: COMMON, createdAt: iso(now) },
+  { id: 'o-python', mentorId: 'm-chirag', title: 'Python for Beginners', category: 'Programming', level: 'Beginner', durationMin: 30, credits: 3, description: 'Variables, loops, functions and real mini-projects. No prior experience needed — just bring a laptop.', slots: COMMON, createdAt: iso(now) },
+  { id: 'o-ml', mentorId: 'm-aman', title: 'Machine Learning Basics', category: 'Data & AI', level: 'Advanced', durationMin: 60, credits: 5, description: 'Supervised learning, model evaluation and a hands-on first model. For students ready to go beyond tutorials.', slots: COMMON, createdAt: iso(now) },
   { id: 'o-speaking', mentorId: 'm-neha', title: 'Public Speaking Mastery', category: 'Business', level: 'Intermediate', durationMin: 60, credits: 3, description: 'Voice, posture, storytelling and stage confidence. Includes live practice drills and honest feedback.', slots: COMMON, createdAt: iso(now) },
-  { id: 'o-excel', mentorId: 'm-rahul', title: 'Excel & Data Analytics', category: 'Data & AI', level: 'Beginner', durationMin: 45, credits: 2, description: 'Formulas, pivot tables, charts and cleanup tricks that make coursework and internships easier.', slots: COMMON, createdAt: iso(now) },
+  { id: 'o-excel', mentorId: 'm-rahul', title: 'Excel & Data Analytics', category: 'Data & AI', level: 'Beginner', durationMin: 30, credits: 2, description: 'Formulas, pivot tables, charts and cleanup tricks that make coursework and internships easier.', slots: COMMON, createdAt: iso(now) },
   { id: 'o-photoshop', mentorId: 'm-priya', title: 'Photoshop for Creatives', category: 'Creative Arts', level: 'Beginner', durationMin: 60, credits: 2, description: 'Layers, masking, colour grading and poster design. Perfect for fest banners and social media creatives.', slots: COMMON, createdAt: iso(now) },
-  { id: 'o-react', mentorId: 'm-chirag', title: 'React & Modern Web Dev', category: 'Programming', level: 'Intermediate', durationMin: 90, credits: 5, description: 'Components, hooks, routing and state — build a real portfolio app together, step by step.', slots: COMMON, createdAt: iso(now) },
+  { id: 'o-react', mentorId: 'm-chirag', title: 'React & Modern Web Dev', category: 'Programming', level: 'Intermediate', durationMin: 60, credits: 5, description: 'Components, hooks, routing and state — build a real portfolio app together, step by step.', slots: COMMON, createdAt: iso(now) },
   { id: 'o-sql', mentorId: 'm-aman', title: 'SQL & Databases', category: 'Data & AI', level: 'Beginner', durationMin: 60, credits: 2, description: 'Select, join, group-by and schema design using a friendly visual tool. Great prep for placements.', slots: COMMON, createdAt: iso(now) },
-  { id: 'o-writing', mentorId: 'm-neha', title: 'Creative Writing Workshop', category: 'Languages', level: 'Advanced', durationMin: 75, credits: 4, description: 'Voice, structure, editing and publishing. Bring a draft and leave with sharper sentences.', slots: COMMON, createdAt: iso(now) },
+  { id: 'o-writing', mentorId: 'm-neha', title: 'Creative Writing Workshop', category: 'Languages', level: 'Advanced', durationMin: 60, credits: 4, description: 'Voice, structure, editing and publishing. Bring a draft and leave with sharper sentences.', slots: COMMON, createdAt: iso(now) },
   { id: 'o-marketing', mentorId: 'm-rahul', title: 'Digital Marketing Fundamentals', category: 'Business', level: 'Beginner', durationMin: 60, credits: 3, description: 'SEO, social strategy, funnels and analytics — the complete starter kit for campus startups.', slots: COMMON, createdAt: iso(now) },
-  { id: 'o-designsys', mentorId: 'm-priya', title: 'Design Systems & Tokens', category: 'Design', level: 'Advanced', durationMin: 90, credits: 5, description: 'Colour tokens, spacing scales and component libraries. For designers ready to think in systems.', slots: COMMON, createdAt: iso(now) },
+  { id: 'o-designsys', mentorId: 'm-priya', title: 'Design Systems & Tokens', category: 'Design', level: 'Advanced', durationMin: 60, credits: 5, description: 'Colour tokens, spacing scales and component libraries. For designers ready to think in systems.', slots: COMMON, createdAt: iso(now) },
   { id: 'o-java', mentorId: 'm-chirag', title: 'Java Programming', category: 'Programming', level: 'Intermediate', durationMin: 60, credits: 4, description: 'OOP, collections and problem-solving patterns with LeetCode-style practice.', slots: COMMON, createdAt: iso(now) },
-  { id: 'o-spanish', mentorId: 'm-neha', title: 'Spanish Conversation', category: 'Languages', level: 'Beginner', durationMin: 45, credits: 2, description: 'Everyday conversation, pronunciation drills and cultural context. Habla español conmigo.', slots: COMMON, createdAt: iso(now) },
-  { id: 'o-git', mentorId: 'm-aman', title: 'Git & DevOps Basics', category: 'Programming', level: 'Beginner', durationMin: 45, credits: 1, description: 'Commits, branches, merges and GitHub workflows — the survival kit for every developer.', slots: COMMON, createdAt: iso(now) },
+  { id: 'o-spanish', mentorId: 'm-neha', title: 'Spanish Conversation', category: 'Languages', level: 'Beginner', durationMin: 30, credits: 2, description: 'Everyday conversation, pronunciation drills and cultural context. Habla español conmigo.', slots: COMMON, createdAt: iso(now) },
+  { id: 'o-git', mentorId: 'm-aman', title: 'Git & DevOps Basics', category: 'Programming', level: 'Beginner', durationMin: 30, credits: 1, description: 'Commits, branches, merges and GitHub workflows — the survival kit for every developer.', slots: COMMON, createdAt: iso(now) },
 ]
 
 /* ------------------------- community seed data ---------------------------- */
@@ -145,18 +145,34 @@ const specs: SeedBookingSpec[] = [
   { offerId: 'o-figma', learnerId: 'm-chirag', start: daysAgo(6, 16), durationMin: 60, credits: 4, status: 'Completed', rating: 5, createdDaysAgo: 7, completedDaysAgo: 6 },
   { offerId: 'o-java', learnerId: 'm-priya', start: daysAgo(5, 11), durationMin: 60, credits: 4, status: 'Completed', rating: 4, createdDaysAgo: 6, completedDaysAgo: 5 },
   // chirag <-> neha @ 3 credits (Python / Public Speaking)
-  { offerId: 'o-python', learnerId: 'm-neha', start: daysAgo(4, 15), durationMin: 45, credits: 3, status: 'Completed', rating: 5, createdDaysAgo: 5, completedDaysAgo: 4 },
+  { offerId: 'o-python', learnerId: 'm-neha', start: daysAgo(4, 15), durationMin: 30, credits: 3, status: 'Completed', rating: 5, createdDaysAgo: 5, completedDaysAgo: 4 },
   { offerId: 'o-speaking', learnerId: 'm-chirag', start: daysAgo(3, 10), durationMin: 60, credits: 3, status: 'Completed', rating: 4, createdDaysAgo: 4, completedDaysAgo: 3 },
   // aman <-> priya @ 5 credits (Design Systems / Machine Learning)
-  { offerId: 'o-designsys', learnerId: 'm-aman', start: daysAgo(6, 10), durationMin: 90, credits: 5, status: 'Completed', rating: 5, createdDaysAgo: 7, completedDaysAgo: 6 },
-  { offerId: 'o-ml', learnerId: 'm-priya', start: daysAgo(2, 14), durationMin: 90, credits: 5, status: 'Completed', rating: 5, createdDaysAgo: 3, completedDaysAgo: 2 },
+  { offerId: 'o-designsys', learnerId: 'm-aman', start: daysAgo(6, 10), durationMin: 60, credits: 5, status: 'Completed', rating: 5, createdDaysAgo: 7, completedDaysAgo: 6 },
+  { offerId: 'o-ml', learnerId: 'm-priya', start: daysAgo(2, 14), durationMin: 60, credits: 5, status: 'Completed', rating: 5, createdDaysAgo: 3, completedDaysAgo: 2 },
   // rahul <-> aman @ 2 credits (SQL / Excel)
   { offerId: 'o-sql', learnerId: 'm-rahul', start: daysAgo(5, 17), durationMin: 60, credits: 2, status: 'Completed', rating: 4, createdDaysAgo: 6, completedDaysAgo: 5 },
-  { offerId: 'o-excel', learnerId: 'm-aman', start: daysAgo(3, 12), durationMin: 45, credits: 2, status: 'Completed', rating: 3, createdDaysAgo: 4, completedDaysAgo: 3 },
+  { offerId: 'o-excel', learnerId: 'm-aman', start: daysAgo(3, 12), durationMin: 30, credits: 2, status: 'Completed', rating: 3, createdDaysAgo: 4, completedDaysAgo: 3 },
   // cancelled demos — 100% refunds keep balances neutral
   { offerId: 'o-photoshop', learnerId: 'm-neha', start: daysAgo(2, 16), durationMin: 60, credits: 2, status: 'Cancelled', createdDaysAgo: 4, cancelledDaysAgo: 3, cancelRefund: 2 },
   { offerId: 'o-marketing', learnerId: 'm-priya', start: daysAgo(1, 11), durationMin: 60, credits: 3, status: 'Cancelled', createdDaysAgo: 3, cancelledDaysAgo: 2, cancelRefund: 3 },
 ]
+
+// Fully-booked demo offers: every future slot of o-sql & o-excel is taken by an
+// equal-credit completed swap pair (rahul <-> aman @ 2cr) so all balances stay at 10.
+{
+  const fb: [string, string][] = [['o-sql', 'm-rahul'], ['o-excel', 'm-aman']]
+  fb.forEach(([oid, lid]) => {
+    const offer = offers.find((o) => o.id === oid)!
+    offer.slots.forEach((t) => {
+      specs.push({
+        offerId: oid, learnerId: lid, start: slotStartDate(t),
+        durationMin: offer.durationMin, credits: offer.credits,
+        status: 'Completed', rating: 4, createdDaysAgo: 0, completedDaysAgo: -1,
+      })
+    })
+  })
+}
 
 export function buildSeedState(): AppState {
   const ledger: LedgerEntry[] = []

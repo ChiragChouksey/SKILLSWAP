@@ -194,7 +194,7 @@ function OfferForm({ onSubmit, onCancel }: { onSubmit: (d: Omit<OfferFormData, n
     if (!title.trim()) errs.push('Skill title is required.')
     if (!description.trim()) errs.push('Description is required.')
     if (!Number.isInteger(credits) || credits < 1 || credits > 5) errs.push('Credit cost must be a whole number between 1 and 5.')
-    if (durationMin < 15) errs.push('Duration must be at least 15 minutes.')
+    if (durationMin !== 30 && durationMin !== 60) errs.push('Duration must be 30 or 60 minutes.')
     const future = slots.filter((s) => {
       const d = new Date()
       d.setDate(d.getDate() + s.dayOffset)
@@ -233,8 +233,11 @@ function OfferForm({ onSubmit, onCancel }: { onSubmit: (d: Omit<OfferFormData, n
           <textarea className="input min-h-[80px]" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What will learners gain? What should they bring?" />
         </div>
         <div>
-          <label className="label">Duration (minutes)</label>
-          <input type="number" min={15} max={480} className="input" value={durationMin} onChange={(e) => setDurationMin(+e.target.value)} />
+          <label className="label">Duration</label>
+          <select className="input" value={durationMin} onChange={(e) => setDurationMin(+e.target.value)}>
+            <option value={30}>30 minutes</option>
+            <option value={60}>60 minutes</option>
+          </select>
         </div>
         <div>
           <label className="label">Credit cost (1–5) *</label>

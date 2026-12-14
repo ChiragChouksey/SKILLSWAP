@@ -13,7 +13,7 @@ type Action =
   | { type: 'RESET' }
   | { type: 'READ_NOTIFICATIONS'; payload: string }
 
-type Result = { ok: true } | { ok: false; error: string }
+type Result = { ok: true; bookingId?: string } | { ok: false; error: string }
 
 interface Store {
   state: AppState
@@ -27,6 +27,7 @@ interface Store {
   memberById: (id: string) => Member | undefined
   mentorRating: (memberId: string) => { avg: number; count: number }
   bookSlot: (offerId: string, slotKey: string, learnerId: string) => Result
+  offerRating: (offerId: string) => { avg: number; count: number }
   cancelBooking: (bookingId: string, actorId: string) => Result
   completeBooking: (bookingId: string, actorId: string) => Result
   rateBooking: (bookingId: string, rating: number, actorId: string) => Result
@@ -171,7 +172,17 @@ export function SkillSwapProvider({ children }: { children: ReactNode }) {
         if (!rated.length) return { avg: 0, count: 0 }
         return { avg: rated.reduce((s, b) => s + (b.rating ?? 0), 0) / rated.length, count: rated.length }
       },
-      bookSlot: (offerId, slotKey, learnerId) => run((s) => E.bookSession(s, offerId, slotKey, learnerId)),
+      bookSlot: (offerId, slotKey, learnerId) => {
+        const res = E.bookSession(state, offerId, slotKey, learnerId)
+        if (!res.ok) return res
+        dispatch({ type: 'SET_STATE', state: res.state })
+        return { ok: true, bookingId: res.bookingId }
+      },
+      offerRating: (offerId) => {
+        const rated = state.bookings.filter((b) => b.offerId === offerId && b.status === 'Completed' && b.rating !== undefined)
+        if (!rated.length) return { avg: 0, count: 0 }
+        return { avg: rated.reduce((s, b) => s + (b.rating ?? 0), 0) / rated.length, count: rated.length }
+      },
       cancelBooking: (bookingId, actorId) => run((s) => E.cancelSession(s, bookingId, actorId)),
       completeBooking: (bookingId, actorId) => run((s) => E.completeSession(s, bookingId, actorId)),
       rateBooking: (bookingId, rating, actorId) => run((s) => E.rateSession(s, bookingId, rating, actorId)),

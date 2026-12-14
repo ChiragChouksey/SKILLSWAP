@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CalendarDays, CheckCircle2, Clock, Coins, Sparkles, X, XCircle } from 'lucide-react'
 import type { Offer, SlotInstance } from '../types'
@@ -7,10 +8,11 @@ import { offerSlots } from '../lib/utils'
 import { Avatar, LevelBadge, Stars } from './ui'
 
 export function BookingModal({ offer, onClose }: { offer: Offer | null; onClose: () => void }) {
+  const navigate = useNavigate()
   const { state, memberById, balanceOf, mentorRating, bookSlot } = useSkillSwap()
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<{ id: string } | null>(null)
+  const [success, setSuccess] = useState<{ id: string; slot: SlotInstance } | null>(null)
 
   const slots = useMemo<SlotInstance[]>(
     () => (offer ? offerSlots(offer, state.bookings) : []),
@@ -39,12 +41,7 @@ export function BookingModal({ offer, onClose }: { offer: Offer | null; onClose:
       setError(res.error)
       return
     }
-    setSuccess({ id: 'confirmed' })
-    setTimeout(() => {
-      setSuccess(null)
-      setSelectedKey(null)
-      onClose()
-    }, 1400)
+    if (selected) setSuccess({ id: res.bookingId ?? 'confirmed', slot: selected })
   }
 
   return (
@@ -76,7 +73,20 @@ export function BookingModal({ offer, onClose }: { offer: Offer | null; onClose:
                   <CheckCircle2 size={40} />
                 </motion.div>
                 <h3 className="font-display text-2xl font-semibold text-cream">Booking Confirmed</h3>
-                <p className="mt-2 text-sm text-mist">Your session with {mentor?.name} is locked in. Credits deducted.</p>
+                <p className="mt-2 text-sm text-mist">Your session with {mentor?.name} is locked in. {offer.credits} credits deducted.</p>
+                <div className="mt-5 w-full rounded-2xl border border-gold/25 bg-gold/[0.06] p-4 text-left">
+                  <p className="text-[10px] uppercase tracking-widest text-mist">Booking ID</p>
+                  <p className="mt-0.5 font-mono text-lg font-bold text-gold-light">{success.id}</p>
+                  <div className="mt-3 space-y-1 text-xs text-cream/85">
+                    <p className="font-medium">{offer.title}</p>
+                    <p>{success.slot.start.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} · {success.slot.start.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} – {success.slot.end.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</p>
+                    <p className="text-gold-light">−{offer.credits} credits</p>
+                  </div>
+                </div>
+                <div className="mt-5 flex w-full gap-2">
+                  <button onClick={() => { setSuccess(null); setSelectedKey(null); onClose() }} className="btn-ghost flex-1 !py-2.5 text-xs">Done</button>
+                  <button onClick={() => { onClose(); navigate('/app/sessions') }} className="btn-gold flex-1 !py-2.5 text-xs">View in My Sessions</button>
+                </div>
               </div>
             ) : (
               <>
