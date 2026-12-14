@@ -57,6 +57,9 @@ node scripts/engine.test.mjs  # rebuild: npx esbuild scripts/engine.test.ts --bu
 
 ## Deployment (Vercel)
 
+**Live demo: https://skillswap-kappa-three.vercel.app**
+
+
 ```bash
 npm i -g vercel
 vercel        # preview
