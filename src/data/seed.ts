@@ -1,10 +1,19 @@
-import type { AppState, Booking, LedgerEntry, Member, Offer, SlotTemplate } from '../types'
+import type {
+  ActivityPost, AppState, Booking, Circle, CommunityEvent, LearningGoal,
+  LedgerEntry, Match, Member, Offer, Resource, Roadmap, SlotTemplate, StudyGroup,
+} from '../types'
 import { bookingCode, slotKeyFor, uid } from '../lib/utils'
 
 const now = new Date()
 const daysAgo = (n: number, h = 16, m = 0) => {
   const d = new Date(now)
   d.setDate(d.getDate() - n)
+  d.setHours(h, m, 0, 0)
+  return d
+}
+const daysAhead = (n: number, h = 16, m = 0) => {
+  const d = new Date(now)
+  d.setDate(d.getDate() + n)
   d.setHours(h, m, 0, 0)
   return d
 }
@@ -19,11 +28,11 @@ const COMMON = slots(
 )
 
 const members: Member[] = [
-  { id: 'm-chirag', name: 'Chirag Chouksey', college: 'IIITDM Jabalpur', title: 'Python & Full-Stack Developer', color: '#D6B56D', createdAt: iso(now) },
-  { id: 'm-rahul', name: 'Rahul Sharma', college: 'IIITDM Jabalpur', title: 'Aspiring Data Analyst', color: '#7FB3D5', createdAt: iso(now) },
-  { id: 'm-priya', name: 'Priya Verma', college: 'IIITDM Jabalpur', title: 'UI/UX Designer', color: '#E8A0BF', createdAt: iso(now) },
-  { id: 'm-aman', name: 'Aman Patel', college: 'IIITDM Jabalpur', title: 'Machine Learning Enthusiast', color: '#9BD4A0', createdAt: iso(now) },
-  { id: 'm-neha', name: 'Neha Singh', college: 'IIITDM Jabalpur', title: 'Public Speaker & Writer', color: '#C9A0E8', createdAt: iso(now) },
+  { id: 'm-chirag', name: 'Chirag Chouksey', college: 'IIITDM Jabalpur', title: 'Python & Full-Stack Developer', color: '#D6B56D', bio: 'CSE (AI/ML) undergrad who loves turning ideas into working software. Teaching Python so others can skip my mistakes.', skillsOffered: ['Python', 'React', 'Java', 'DSA'], skillsWanted: ['UI/UX Design', 'Public Speaking', 'Spanish'], interests: ['Startups', 'Open Source', 'Robotics'], year: '3rd Year', createdAt: iso(now) },
+  { id: 'm-rahul', name: 'Rahul Sharma', college: 'IIITDM Jabalpur', title: 'Aspiring Data Analyst', color: '#7FB3D5', bio: 'ECE student obsessed with spreadsheets, dashboards and placement prep.', skillsOffered: ['Excel', 'SQL', 'Digital Marketing'], skillsWanted: ['Machine Learning', 'Figma', 'Public Speaking'], interests: ['Analytics', 'Cricket', 'Finance'], year: '2nd Year', createdAt: iso(now) },
+  { id: 'm-priya', name: 'Priya Verma', college: 'IIITDM Jabalpur', title: 'UI/UX Designer', color: '#E8A0BF', bio: 'Design nerd. I believe every pixel should earn its place. Portfolio in progress, Figma in love.', skillsOffered: ['Figma', 'Photoshop', 'Design Systems'], skillsWanted: ['React', 'Machine Learning', 'Creative Writing'], interests: ['Typography', 'Photography', 'Movies'], year: '3rd Year', createdAt: iso(now) },
+  { id: 'm-aman', name: 'Aman Patel', college: 'IIITDM Jabalpur', title: 'Machine Learning Enthusiast', color: '#9BD4A0', bio: 'Kaggle grinder and git evangelist. If it compiles, I can teach it.', skillsOffered: ['Machine Learning', 'SQL', 'Git & DevOps'], skillsWanted: ['UI/UX Design', 'Spanish', 'Music'], interests: ['AI Research', 'Chess', 'Hiking'], year: '4th Year', createdAt: iso(now) },
+  { id: 'm-neha', name: 'Neha Singh', college: 'IIITDM Jabalpur', title: 'Public Speaker & Writer', color: '#C9A0E8', bio: 'Debate captain turned writer. I teach voice, and I learn code.', skillsOffered: ['Public Speaking', 'Creative Writing', 'Spanish'], skillsWanted: ['Python', 'React', 'Excel'], interests: ['Literature', 'Debate', 'Travel'], year: '2nd Year', createdAt: iso(now) },
 ]
 
 const offers: Offer[] = [
@@ -42,6 +51,76 @@ const offers: Offer[] = [
   { id: 'o-spanish', mentorId: 'm-neha', title: 'Spanish Conversation', category: 'Languages', level: 'Beginner', durationMin: 45, credits: 2, description: 'Everyday conversation, pronunciation drills and cultural context. Habla español conmigo.', slots: COMMON, createdAt: iso(now) },
   { id: 'o-git', mentorId: 'm-aman', title: 'Git & DevOps Basics', category: 'Programming', level: 'Beginner', durationMin: 45, credits: 1, description: 'Commits, branches, merges and GitHub workflows — the survival kit for every developer.', slots: COMMON, createdAt: iso(now) },
 ]
+
+/* ------------------------- community seed data ---------------------------- */
+
+const matches: Match[] = [
+  { id: uid('mt'), fromId: 'm-chirag', toId: 'm-priya', note: 'I can teach you Python; you could teach me Figma — perfect swap?', status: 'accepted', createdAt: iso(daysAgo(3)) },
+  { id: uid('mt'), fromId: 'm-rahul', toId: 'm-neha', note: 'Want to trade Excel sessions for public speaking practice?', status: 'pending', createdAt: iso(daysAgo(1)) },
+  { id: uid('mt'), fromId: 'm-aman', toId: 'm-priya', note: 'I teach ML/SQL, looking for design skills in return.', status: 'pending', createdAt: iso(daysAgo(2)) },
+]
+
+const matchById = (from: string, to: string) => matches.find(m => (m.fromId===from&&m.toId===to)||(m.fromId===to&&m.toId===from))
+const chiragPriya = matchById('m-chirag','m-priya')!
+
+const messages = [
+  { id: uid('msg'), matchId: chiragPriya.id, senderId: 'm-priya', text: 'Hey Chirag! Loved the Python session — your pacing is great.', createdAt: iso(daysAgo(2, 18)), read: true },
+  { id: uid('msg'), matchId: chiragPriya.id, senderId: 'm-chirag', text: 'Thanks Priya! Your Figma demo was super clear too. Want to swap next week?', createdAt: iso(daysAgo(2, 19)), read: true },
+  { id: uid('msg'), matchId: chiragPriya.id, senderId: 'm-priya', text: 'Deal. I have Thursday evening slots open in my offer.', createdAt: iso(daysAgo(1, 9)), read: false },
+]
+
+const posts: ActivityPost[] = [
+  { id: uid('p'), memberId: 'm-priya', text: 'Just shipped my first proper design-system audit for a fest website. The token approach is a game changer.', tag: 'win', createdAt: iso(daysAgo(1, 12)), likes: ['m-chirag','m-aman','m-neha'] },
+  { id: uid('p'), memberId: 'm-aman', text: 'Study group for ML basics meets tomorrow 5 PM — bringing my notebook with the iris dataset walkthrough.', tag: 'question', createdAt: iso(daysAgo(0, 8)), likes: ['m-rahul'] },
+  { id: uid('p'), memberId: 'm-neha', text: 'Completed 5 hours of speaking practice this week. Voice notes > theory, every time.', tag: 'session', createdAt: iso(daysAgo(2, 20)), likes: ['m-chirag','m-priya','m-rahul','m-aman'] },
+]
+
+const circles: Circle[] = [
+  { id: uid('c'), name: 'Code & Coffee', description: 'Daily programming practice, DSA grind and project jams.', category: 'Programming', memberIds: ['m-chirag','m-aman','m-rahul'], createdBy: 'm-aman', createdAt: iso(daysAgo(10)) },
+  { id: uid('c'), name: 'Design Critique Circle', description: 'Weekly portfolio reviews and honest design feedback.', category: 'Design', memberIds: ['m-priya','m-chirag'], createdBy: 'm-priya', createdAt: iso(daysAgo(8)) },
+  { id: uid('c'), name: 'Public Speaking League', description: 'Debate drills, extempore rounds and stage confidence.', category: 'Business', memberIds: ['m-neha','m-rahul'], createdBy: 'm-neha', createdAt: iso(daysAgo(6)) },
+]
+
+const groups: StudyGroup[] = [
+  { id: uid('g'), name: 'Placement Prep Squad', description: 'Aptitude + DS + system design for campus placements.', topic: 'Placements', memberIds: ['m-rahul','m-aman','m-chirag'], nextMeetingISO: daysAhead(2, 17).toISOString(), createdBy: 'm-rahul', createdAt: iso(daysAgo(5)) },
+  { id: uid('g'), name: 'Figma Fridays', description: 'Hands-on design challenges every Friday.', topic: 'Design', memberIds: ['m-priya','m-chirag','m-neha'], nextMeetingISO: daysAhead(4, 16).toISOString(), createdBy: 'm-priya', createdAt: iso(daysAgo(4)) },
+]
+
+const resources: Resource[] = [
+  { id: uid('r'), title: 'Python Crash Course — Cheatsheet', type: 'PDF', category: 'Programming', description: 'One-page syntax and common patterns for quick revision.', uploaderId: 'm-chirag', url: '#', createdAt: iso(daysAgo(6)) },
+  { id: uid('r'), title: 'Figma Auto-Layout Masterclass', type: 'Video', category: 'Design', description: '45-min recorded workshop on responsive frames.', uploaderId: 'm-priya', url: '#', createdAt: iso(daysAgo(4)) },
+  { id: uid('r'), title: 'SQL Join Visual Guide', type: 'Notes', category: 'Data & AI', description: 'Venn-diagram style explanations of every join type.', uploaderId: 'm-aman', url: '#', createdAt: iso(daysAgo(3)) },
+  { id: uid('r'), title: 'Extempore Speaking Prompts', type: 'PDF', category: 'Business', description: '100 prompts for daily speaking practice.', uploaderId: 'm-neha', url: '#', createdAt: iso(daysAgo(2)) },
+  { id: uid('r'), title: 'Pivot Tables in 20 Minutes', type: 'Video', category: 'Data & AI', description: 'Excel pivot tables from zero to dashboard.', uploaderId: 'm-rahul', url: '#', createdAt: iso(daysAgo(1)) },
+]
+
+const events: CommunityEvent[] = [
+  { id: uid('e'), title: 'Hack Night: Build Something Weird', description: '4-hour sprint. Teams of 3. Weirdest useful app wins.', type: 'Meetup', dateISO: daysAhead(3, 18).toISOString(), location: 'Innovation Lab, Block C', organizerId: 'm-chirag', attendeeIds: ['m-aman','m-rahul'], createdAt: iso(daysAgo(2)) },
+  { id: uid('e'), title: 'UI/UX Portfolio Review', description: 'Live critique session with Priya. Bring your Figma links.', type: 'Workshop', dateISO: daysAhead(5, 17).toISOString(), location: 'Design Studio, 2nd Floor', organizerId: 'm-priya', attendeeIds: ['m-neha'], createdAt: iso(daysAgo(1)) },
+  { id: uid('e'), title: 'ML Paper Reading Circle', description: 'Discuss this week\'s attention-mechanism paper.', type: 'Webinar', dateISO: daysAhead(6, 19).toISOString(), location: 'Online — link in chat', organizerId: 'm-aman', attendeeIds: ['m-rahul','m-chirag'], createdAt: iso(now) },
+]
+
+const bookmarks = [
+  { id: uid('b'), memberId: 'm-chirag', itemType: 'offer' as const, itemId: 'o-figma', createdAt: iso(daysAgo(2)) },
+  { id: uid('b'), memberId: 'm-chirag', itemType: 'resource' as const, itemId: 'r-1', createdAt: iso(daysAgo(1)) },
+]
+
+const goals: LearningGoal[] = [
+  { id: uid('gl'), memberId: 'm-chirag', title: 'Ship a full-stack portfolio app', skill: 'React', targetHours: 40, doneHours: 14, deadline: daysAhead(21).toISOString().slice(0,10), createdAt: iso(daysAgo(7)) },
+  { id: uid('gl'), memberId: 'm-priya', title: 'Master auto-layout & variants', skill: 'Figma', targetHours: 20, doneHours: 11, deadline: daysAhead(14).toISOString().slice(0,10), createdAt: iso(daysAgo(5)) },
+]
+
+const roadmaps: Roadmap[] = [
+  { id: uid('rm'), memberId: 'm-chirag', title: 'React in 30 Days', skill: 'React', steps: [
+    { title: 'JS fundamentals refresh', done: true },
+    { title: 'Components & props', done: true },
+    { title: 'Hooks (useState, useEffect)', done: false },
+    { title: 'React Router', done: false },
+    { title: 'Build portfolio app', done: false },
+  ], createdAt: iso(daysAgo(7)) },
+]
+
+/* ------------------------------ booking seeds ----------------------------- */
 
 interface SeedBookingSpec {
   offerId: string
@@ -137,10 +216,10 @@ export function buildSeedState(): AppState {
     }
   })
 
-  // deterministic-ish notification seeds
   notifications.push(
     { id: uid('n'), memberId: 'm-chirag', text: 'Welcome to SkillSwap — you have 10 credits to start.', createdAt: iso(daysAgo(1)), read: false },
-    { id: uid('n'), memberId: 'm-priya', text: 'New booking request for "Figma UI/UX Design".', createdAt: iso(daysAgo(2)), read: true },
+    { id: uid('n'), memberId: 'm-priya', text: 'Priya Verma accepted your match request — say hello in Messages.', createdAt: iso(daysAgo(1, 10)), read: false },
+    { id: uid('n'), memberId: 'm-rahul', text: 'New study group invite: Placement Prep Squad.', createdAt: iso(daysAgo(2)), read: true },
   )
 
   return {
@@ -149,6 +228,17 @@ export function buildSeedState(): AppState {
     offers,
     bookings,
     notifications,
+    matches,
+    messages: messages as AppState['messages'],
+    posts,
+    circles,
+    groups,
+    resources,
+    events,
+    bookmarks,
+    goals,
+    roadmaps,
+    aiChats: {},
     currentMemberId: 'm-chirag',
     seededAt: iso(now),
   }
@@ -170,7 +260,24 @@ export function loadState(): AppState {
       typeof parsed.currentMemberId === 'string' &&
       parsed.members.some((m) => m.id === parsed.currentMemberId)
     if (!valid) return buildSeedState()
-    return { ...parsed, notifications: parsed.notifications ?? [] }
+    // merge defaults for fields added in later versions
+    const seed = buildSeedState()
+    return {
+      ...seed,
+      ...parsed,
+      matches: parsed.matches ?? seed.matches,
+      messages: parsed.messages ?? seed.messages,
+      posts: parsed.posts ?? seed.posts,
+      circles: parsed.circles ?? seed.circles,
+      groups: parsed.groups ?? seed.groups,
+      resources: parsed.resources ?? seed.resources,
+      events: parsed.events ?? seed.events,
+      bookmarks: parsed.bookmarks ?? seed.bookmarks,
+      goals: parsed.goals ?? seed.goals,
+      roadmaps: parsed.roadmaps ?? seed.roadmaps,
+      aiChats: parsed.aiChats ?? {},
+      notifications: parsed.notifications ?? [],
+    }
   } catch {
     return buildSeedState()
   }

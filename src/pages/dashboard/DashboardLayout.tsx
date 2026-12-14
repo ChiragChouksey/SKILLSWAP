@@ -2,20 +2,41 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Bell, BookOpen, Coins, GraduationCap, Handshake, LayoutDashboard,
-  Menu, RotateCcw, Store, Trophy, Wallet as WalletIcon, X,
+  Bell, BookOpen, CalendarDays, Coins, FileText, GraduationCap, Handshake,
+  LayoutDashboard, Map as MapIcon, Menu, MessageSquare, RotateCcw, Search,
+  Sparkles, Store, Trophy, Users, Wallet as WalletIcon, X,
 } from 'lucide-react'
 import { useSkillSwap } from '../../store/SkillSwapContext'
 import { Avatar } from '../../components/ui'
+import { AIAssistant } from '../../components/AIAssistant'
 import { cn, timeAgo } from '../../lib/utils'
 
-const NAV = [
-  { to: '/app', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/app/marketplace', label: 'Marketplace', icon: Store },
-  { to: '/app/sessions', label: 'My Sessions', icon: BookOpen },
-  { to: '/app/wallet', label: 'Wallet', icon: WalletIcon },
-  { to: '/app/mentor', label: 'Mentor Desk', icon: GraduationCap },
-  { to: '/app/leaderboard', label: 'Leaderboard', icon: Trophy },
+const NAV_SECTIONS: { title: string; items: { to: string; label: string; icon: any; end?: boolean; badge?: string }[] }[] = [
+  { title: 'Learn & Swap', items: [
+    { to: '/app', label: 'Overview', icon: LayoutDashboard, end: true },
+    { to: '/app/marketplace', label: 'Marketplace', icon: Store },
+    { to: '/app/matches', label: 'Smart Matches', icon: Users, badge: 'AI' },
+    { to: '/app/messages', label: 'Messages', icon: MessageSquare },
+    { to: '/app/sessions', label: 'My Sessions', icon: BookOpen },
+  ]},
+  { title: 'Grow', items: [
+    { to: '/app/progress', label: 'Learning Progress', icon: Sparkles },
+    { to: '/app/roadmaps', label: 'Roadmaps', icon: MapIcon },
+    { to: '/app/leaderboard', label: 'Leaderboard', icon: Trophy },
+    { to: '/app/profile', label: 'My Profile', icon: Users },
+  ]},
+  { title: 'Community', items: [
+    { to: '/app/community', label: 'Activity Feed', icon: MessageSquare },
+    { to: '/app/circles', label: 'Circles', icon: Users },
+    { to: '/app/groups', label: 'Study Groups', icon: Users },
+    { to: '/app/resources', label: 'Resources', icon: FileText },
+    { to: '/app/events', label: 'Events', icon: CalendarDays },
+  ]},
+  { title: 'Tools', items: [
+    { to: '/app/wallet', label: 'Wallet', icon: WalletIcon },
+    { to: '/app/mentor', label: 'Mentor Desk', icon: GraduationCap },
+    { to: '/app/discover', label: 'Global Search', icon: Search },
+  ]},
 ]
 
 export default function DashboardLayout() {
@@ -52,24 +73,32 @@ export default function DashboardLayout() {
         </div>
       </Link>
 
-      <nav className="flex-1 space-y-1 px-3">
-        {NAV.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            className={({ isActive }) =>
-              cn(
-                'group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-all',
-                isActive
-                  ? 'border border-gold/25 bg-gold/[0.08] text-gold-light shadow-[inset_0_0_20px_rgba(214,181,109,0.05)]'
-                  : 'text-mist hover:bg-white/[0.04] hover:text-cream',
-              )
-            }
-          >
-            <item.icon size={17} className="shrink-0" />
-            {item.label}
-          </NavLink>
+      <nav className="flex-1 space-y-4 overflow-y-auto px-3 pb-4">
+        {NAV_SECTIONS.map((sec) => (
+          <div key={sec.title}>
+            <p className="px-3.5 pb-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-mist/50">{sec.title}</p>
+            <div className="space-y-0.5">
+              {sec.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    cn(
+                      'group flex items-center gap-3 rounded-xl px-3.5 py-2 text-[13px] transition-all',
+                      isActive
+                        ? 'border border-gold/25 bg-gold/[0.08] text-gold-light shadow-[inset_0_0_20px_rgba(214,181,109,0.05)]'
+                        : 'text-mist hover:bg-white/[0.04] hover:text-cream',
+                    )
+                  }
+                >
+                  <item.icon size={16} className="shrink-0" />
+                  <span className="flex-1 truncate">{item.label}</span>
+                  {item.badge && <span className="rounded bg-gold/15 px-1.5 py-0.5 text-[9px] font-bold text-gold-light">{item.badge}</span>}
+                </NavLink>
+              ))}
+            </div>
+          </div>
         ))}
       </nav>
 
@@ -177,6 +206,7 @@ export default function DashboardLayout() {
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
           <Outlet />
         </main>
+        <AIAssistant />
       </div>
     </div>
   )

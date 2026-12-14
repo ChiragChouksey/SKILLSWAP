@@ -1,4 +1,4 @@
-import type { AppState, Booking, LedgerEntry, Offer } from '../types'
+import type { AppState, Booking, CommunityEvent, LedgerEntry, Member, Offer } from '../types'
 import { bookingCode, overlaps, slotKeyFor, slotStartDate, uid } from './utils'
 
 export type EngineResult = { ok: true; state: AppState } | { ok: false; error: string }
@@ -231,4 +231,313 @@ export function createOfferState(
       notifications: notify(state, actorId, `Your new offer "${offer.title}" is now live in the marketplace.`),
     },
   }
+}
+
+/* ======================= community / matching layer ======================= */
+
+export function requestMatch(state: AppState, fromId: string, toId: string, note?: string): EngineResult {
+  if (fromId === toId) return fail('You cannot match with yourself.')
+  if (!state.members.some((m) => m.id === toId)) return fail('Member not found.')
+  const existing = state.matches.find(
+    (m) =>
+      (m.fromId === fromId && m.toId === toId) || (m.fromId === toId && m.toId === fromId),
+  )
+  if (existing && existing.status !== 'rejected')
+    return fail(existing.status === 'accepted' ? 'You are already matched.' : 'A match request is already pending.')
+  const match = { id: uid('mt'), fromId, toId, note, status: 'pending' as const, createdAt: new Date().toISOString() }
+  const fromName = state.members.find((m) => m.id === fromId)?.name ?? 'Someone'
+  return {
+    ok: true,
+    state: {
+      ...state,
+      matches: existing
+        ? state.matches.map((m) => (m.id === existing.id ? { ...match, id: existing.id } : m))
+        : [...state.matches, match],
+      notifications: notify(state, toId, `${fromName} sent you a SkillSwap match request${note ? `: "${note}"` : '.'}`),
+    },
+  }
+}
+
+export function respondMatch(state: AppState, matchId: string, actorId: string, accept: boolean): EngineResult {
+  const m = state.matches.find((x) => x.id === matchId)
+  if (!m) return fail('Match not found.')
+  if (m.toId !== actorId) return fail('Only the recipient can respond.')
+  if (m.status !== 'pending') return fail('This request was already answered.')
+  const actorName = state.members.find((x) => x.id === actorId)?.name ?? 'Someone'
+  return {
+    ok: true,
+    state: {
+      ...state,
+      matches: state.matches.map((x) =>
+        x.id === matchId ? { ...x, status: accept ? ('accepted' as const) : ('rejected' as const) } : x,
+      ),
+      notifications: notify(
+        state,
+        m.fromId,
+        accept ? `${actorName} accepted your match request — start chatting!` : `${actorName} declined your match request.`,
+      ),
+    },
+  }
+}
+
+export function cancelMatchRequest(state: AppState, matchId: string, actorId: string): EngineResult {
+  const m = state.matches.find((x) => x.id === matchId)
+  if (!m) return fail('Match not found.')
+  if (m.fromId !== actorId) return fail('Only the sender can cancel a request.')
+  if (m.status !== 'pending') return fail('Only pending requests can be cancelled.')
+  return {
+    ok: true,
+    state: { ...state, matches: state.matches.filter((x) => x.id !== matchId) },
+  }
+}
+
+export function sendChatMessage(state: AppState, matchId: string, senderId: string, text: string): EngineResult {
+  const m = state.matches.find((x) => x.id === matchId)
+  if (!m) return fail('Conversation not found.')
+  if (m.status !== 'accepted') return fail('Accept the match before chatting.')
+  if (m.fromId !== senderId && m.toId !== senderId) return fail('Not a participant.')
+  const trimmed = text.trim()
+  if (!trimmed) return fail('Message cannot be empty.')
+  if (trimmed.length > 2000) return fail('Message too long (max 2000 chars).')
+  const msg = { id: uid('msg'), matchId, senderId, text: trimmed, createdAt: new Date().toISOString(), read: false }
+  const recipient = senderId === m.fromId ? m.toId : m.fromId
+  const senderName = state.members.find((x) => x.id === senderId)?.name ?? 'Someone'
+  return {
+    ok: true,
+    state: {
+      ...state,
+      messages: [...state.messages, msg],
+      notifications: notify(state, recipient, `New message from ${senderName}: "${trimmed.slice(0, 60)}${trimmed.length > 60 ? '…' : ''}"`),
+    },
+  }
+}
+
+export function markChatRead(state: AppState, matchId: string, readerId: string): AppState {
+  return {
+    ...state,
+    messages: state.messages.map((msg) =>
+      msg.matchId === matchId && msg.senderId !== readerId && !msg.read
+        ? { ...msg, read: true }
+        : msg,
+    ),
+  }
+}
+
+/* ------------------------------ activity feed ----------------------------- */
+
+export function createPost(state: AppState, memberId: string, text: string, tag?: string): EngineResult {
+  const trimmed = text.trim()
+  if (!trimmed) return fail('Post cannot be empty.')
+  if (trimmed.length > 500) return fail('Post too long (max 500 chars).')
+  const post = { id: uid('p'), memberId, text: trimmed, tag, createdAt: new Date().toISOString(), likes: [] as string[] }
+  return { ok: true, state: { ...state, posts: [post, ...state.posts] } }
+}
+
+export function toggleLikePost(state: AppState, postId: string, memberId: string): EngineResult {
+  const p = state.posts.find((x) => x.id === postId)
+  if (!p) return fail('Post not found.')
+  const liked = p.likes.includes(memberId)
+  return {
+    ok: true,
+    state: {
+      ...state,
+      posts: state.posts.map((x) =>
+        x.id === postId
+          ? { ...x, likes: liked ? x.likes.filter((id) => id !== memberId) : [...x.likes, memberId] }
+          : x,
+      ),
+    },
+  }
+}
+
+export function moderatePost(state: AppState, postId: string, hidden: boolean): EngineResult {
+  if (!state.posts.some((x) => x.id === postId)) return fail('Post not found.')
+  return {
+    ok: true,
+    state: { ...state, posts: state.posts.map((x) => (x.id === postId ? { ...x, hidden } : x)) },
+  }
+}
+
+/* ------------------------------ circles/groups ----------------------------- */
+
+function toggleMemberList(list: string[], id: string, add: boolean): string[] {
+  return add ? (list.includes(id) ? list : [...list, id]) : list.filter((x) => x !== id)
+}
+
+export function joinCircle(state: AppState, circleId: string, memberId: string): EngineResult {
+  const c = state.circles.find((x) => x.id === circleId)
+  if (!c) return fail('Circle not found.')
+  const joined = !c.memberIds.includes(memberId)
+  const memberName = state.members.find((m) => m.id === memberId)?.name ?? 'Someone'
+  return {
+    ok: true,
+    state: {
+      ...state,
+      circles: state.circles.map((x) => (x.id === circleId ? { ...x, memberIds: toggleMemberList(x.memberIds, memberId, joined) } : x)),
+      notifications: joined ? notify(state, c.createdBy, `${memberName} joined your circle "${c.name}".`) : state.notifications,
+    },
+  }
+}
+
+export function createCircle(state: AppState, memberId: string, data: { name: string; description: string; category: string }): EngineResult {
+  if (!data.name.trim() || !data.description.trim()) return fail('Name and description are required.')
+  const circle = { id: uid('c'), name: data.name.trim(), description: data.description.trim(), category: data.category, memberIds: [memberId], createdBy: memberId, createdAt: new Date().toISOString() }
+  return { ok: true, state: { ...state, circles: [circle, ...state.circles] } }
+}
+
+export function joinGroup(state: AppState, groupId: string, memberId: string): EngineResult {
+  const g = state.groups.find((x) => x.id === groupId)
+  if (!g) return fail('Group not found.')
+  return {
+    ok: true,
+    state: { ...state, groups: state.groups.map((x) => (x.id === groupId ? { ...x, memberIds: toggleMemberList(x.memberIds, memberId, !x.memberIds.includes(memberId)) } : x)) },
+  }
+}
+
+export function createGroup(state: AppState, memberId: string, data: { name: string; description: string; topic: string; nextMeetingISO: string }): EngineResult {
+  if (!data.name.trim() || !data.description.trim()) return fail('Name and description are required.')
+  if (!data.nextMeetingISO || new Date(data.nextMeetingISO).getTime() <= Date.now()) return fail('Pick a future meeting time.')
+  const group = { id: uid('g'), name: data.name.trim(), description: data.description.trim(), topic: data.topic, memberIds: [memberId], nextMeetingISO: data.nextMeetingISO, createdBy: memberId, createdAt: new Date().toISOString() }
+  return { ok: true, state: { ...state, groups: [group, ...state.groups] } }
+}
+
+/* -------------------------------- events ---------------------------------- */
+
+export function rsvpEvent(state: AppState, eventId: string, memberId: string): EngineResult {
+  const e = state.events.find((x) => x.id === eventId)
+  if (!e) return fail('Event not found.')
+  const joined = !e.attendeeIds.includes(memberId)
+  const memberName = state.members.find((m) => m.id === memberId)?.name ?? 'Someone'
+  return {
+    ok: true,
+    state: {
+      ...state,
+      events: state.events.map((x) => (x.id === eventId ? { ...x, attendeeIds: toggleMemberList(x.attendeeIds, memberId, joined) } : x)),
+      notifications: joined ? notify(state, e.organizerId, `${memberName} RSVP'd to "${e.title}".`) : state.notifications,
+    },
+  }
+}
+
+export function createEvent(state: AppState, memberId: string, data: { title: string; description: string; type: CommunityEvent['type']; dateISO: string; location: string }): EngineResult {
+  if (!data.title.trim() || !data.description.trim() || !data.location.trim()) return fail('Title, description and location are required.')
+  if (!data.dateISO || new Date(data.dateISO).getTime() <= Date.now()) return fail('Event must be in the future.')
+  const event = { id: uid('e'), title: data.title.trim(), description: data.description.trim(), type: data.type, dateISO: data.dateISO, location: data.location.trim(), organizerId: memberId, attendeeIds: [memberId], createdAt: new Date().toISOString() }
+  return { ok: true, state: { ...state, events: [event, ...state.events] } }
+}
+
+/* ------------------------------- bookmarks -------------------------------- */
+
+export function toggleBookmark(state: AppState, memberId: string, itemType: 'offer' | 'resource' | 'circle' | 'event' | 'group', itemId: string): EngineResult {
+  const exists = state.bookmarks.find((b) => b.memberId === memberId && b.itemType === itemType && b.itemId === itemId)
+  return {
+    ok: true,
+    state: {
+      ...state,
+      bookmarks: exists
+        ? state.bookmarks.filter((b) => b.id !== exists.id)
+        : [...state.bookmarks, { id: uid('b'), memberId, itemType, itemId, createdAt: new Date().toISOString() }],
+    },
+  }
+}
+
+/* ------------------------------ learning layer ---------------------------- */
+
+export function addGoal(state: AppState, memberId: string, data: { title: string; skill: string; targetHours: number; deadline?: string }): EngineResult {
+  if (!data.title.trim() || !data.skill.trim()) return fail('Title and skill are required.')
+  if (!Number.isFinite(data.targetHours) || data.targetHours <= 0) return fail('Target hours must be positive.')
+  const goal = { id: uid('gl'), memberId, title: data.title.trim(), skill: data.skill.trim(), targetHours: data.targetHours, doneHours: 0, deadline: data.deadline, createdAt: new Date().toISOString() }
+  return { ok: true, state: { ...state, goals: [goal, ...state.goals] } }
+}
+
+export function logGoalHours(state: AppState, goalId: string, memberId: string, hours: number): EngineResult {
+  const g = state.goals.find((x) => x.id === goalId)
+  if (!g) return fail('Goal not found.')
+  if (g.memberId !== memberId) return fail('Not your goal.')
+  if (!Number.isFinite(hours) || hours <= 0) return fail('Hours must be positive.')
+  return {
+    ok: true,
+    state: {
+      ...state,
+      goals: state.goals.map((x) =>
+        x.id === goalId ? { ...x, doneHours: Math.min(x.targetHours, +(x.doneHours + hours).toFixed(1)) } : x,
+      ),
+    },
+  }
+}
+
+export function addRoadmap(state: AppState, memberId: string, data: { title: string; skill: string; steps: string[]; aiGenerated?: boolean }): EngineResult {
+  if (!data.title.trim() || !data.skill.trim()) return fail('Title and skill are required.')
+  const clean = data.steps.map((s) => s.trim()).filter(Boolean)
+  if (!clean.length) return fail('Add at least one step.')
+  const roadmap = { id: uid('rm'), memberId, title: data.title.trim(), skill: data.skill.trim(), steps: clean.map((title) => ({ title, done: false })), aiGenerated: !!data.aiGenerated, createdAt: new Date().toISOString() }
+  return { ok: true, state: { ...state, roadmaps: [roadmap, ...state.roadmaps] } }
+}
+
+export function toggleRoadmapStep(state: AppState, roadmapId: string, stepIndex: number, memberId: string): EngineResult {
+  const rm = state.roadmaps.find((x) => x.id === roadmapId)
+  if (!rm) return fail('Roadmap not found.')
+  if (rm.memberId !== memberId) return fail('Not your roadmap.')
+  if (stepIndex < 0 || stepIndex >= rm.steps.length) return fail('Invalid step.')
+  return {
+    ok: true,
+    state: {
+      ...state,
+      roadmaps: state.roadmaps.map((x) =>
+        x.id === roadmapId
+          ? { ...x, steps: x.steps.map((s, i) => (i === stepIndex ? { ...s, done: !s.done } : s)) }
+          : x,
+      ),
+    },
+  }
+}
+
+export function removeRoadmap(state: AppState, roadmapId: string, memberId: string): EngineResult {
+  const rm = state.roadmaps.find((x) => x.id === roadmapId)
+  if (!rm) return fail('Roadmap not found.')
+  if (rm.memberId !== memberId) return fail('Not your roadmap.')
+  return { ok: true, state: { ...state, roadmaps: state.roadmaps.filter((x) => x.id !== roadmapId) } }
+}
+
+export function updateProfile(state: AppState, memberId: string, patch: Partial<Pick<Member, 'bio' | 'skillsOffered' | 'skillsWanted' | 'interests' | 'year' | 'title'>>): EngineResult {
+  return {
+    ok: true,
+    state: {
+      ...state,
+      members: state.members.map((m) => (m.id === memberId ? { ...m, ...patch } : m)),
+    },
+  }
+}
+
+/* -------------------------------- AI chat ---------------------------------- */
+
+export function appendAIMessage(state: AppState, memberId: string, msg: { role: 'user' | 'model'; text: string }): AppState {
+  const history = state.aiChats[memberId] ?? []
+  const next = [...history, { id: uid('ai'), role: msg.role, text: msg.text, ts: Date.now() }].slice(-100)
+  return { ...state, aiChats: { ...state.aiChats, [memberId]: next } }
+}
+
+export function clearAIChat(state: AppState, memberId: string): AppState {
+  const chats = { ...state.aiChats }
+  delete chats[memberId]
+  return { ...state, aiChats: chats }
+}
+
+/* --------------------------- session workspace ---------------------------- */
+
+export function updateBookingNotes(state: AppState, bookingId: string, actorId: string, notes: string): EngineResult {
+  const b = state.bookings.find((x) => x.id === bookingId)
+  if (!b) return fail('Booking not found.')
+  if (b.learnerId !== actorId && b.mentorId !== actorId) return fail('Not your session.')
+  if (notes.length > 2000) return fail('Notes too long.')
+  return {
+    ok: true,
+    state: { ...state, bookings: state.bookings.map((x) => (x.id === bookingId ? { ...x, notes } : x)) },
+  }
+}
+
+export function removeGoal(state: AppState, goalId: string, memberId: string): EngineResult {
+  const g = state.goals.find((x) => x.id === goalId)
+  if (!g) return fail('Goal not found.')
+  if (g.memberId !== memberId) return fail('Not your goal.')
+  return { ok: true, state: { ...state, goals: state.goals.filter((x) => x.id !== goalId) } }
 }

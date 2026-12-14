@@ -60,7 +60,8 @@ export default function Landing() {
           </div>
 
           <div className="flex items-center gap-3">
-            <Link to="/app" className="btn-gold hidden !px-5 !py-2 text-xs sm:inline-flex">Get Started</Link>
+            <Link to="/auth" className="hidden text-xs text-mist transition hover:text-gold-light sm:inline-flex">Sign in</Link>
+            <Link to="/app" className="btn-gold hidden !px-5 !py-2 text-xs sm:inline-flex">Evaluator Demo Access</Link>
             <button
               className="rounded-lg p-2 text-mist md:hidden"
               onClick={() => setMenuOpen(!menuOpen)}
@@ -80,7 +81,8 @@ export default function Landing() {
             ].map(([label, href]) => (
               <a key={label} href={href} onClick={() => setMenuOpen(false)} className="block py-2.5 text-sm text-mist hover:text-gold-light">{label}</a>
             ))}
-            <Link to="/app" onClick={() => setMenuOpen(false)} className="btn-gold mt-2 w-full !py-2 text-xs">Get Started</Link>
+            <Link to="/auth" onClick={() => setMenuOpen(false)} className="block py-2 text-sm text-mist hover:text-cream">Sign in</Link>
+            <Link to="/app" onClick={() => setMenuOpen(false)} className="btn-gold mt-2 w-full !py-2 text-xs">Evaluator Demo Access</Link>
           </div>
         )}
       </header>
