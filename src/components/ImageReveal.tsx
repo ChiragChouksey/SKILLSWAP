@@ -46,13 +46,13 @@ export function ImageReveal({ a, b, alt, className }: { a: string; b: string; al
       onClick={() => { if (!fine) setTapped((t) => !t) }}
       className={cn('group relative cursor-crosshair overflow-hidden rounded-2xl bg-ink-800', className)}
     >
-      <img src={a} alt={alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]" />
+      <img src={a} alt={alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.08]" />
       <img
         src={b}
         alt=""
         aria-hidden
         loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
+        className="absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-[1.4s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.12]"
         style={fine ? { WebkitMaskImage: mask, maskImage: mask } : { opacity: tapped ? 1 : 0 }}
       />
       {!fine && (
