@@ -8,6 +8,9 @@
     <title>SkillSwap — Share Your Skills. Learn Without Limits.</title>
   </head>
   <body>
+    <script>
+  try{var t=localStorage.getItem('ss-theme');if(t==='light'||(!t&&window.matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.add('light')}catch(e){}
+</script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -6,6 +6,20 @@
 
 :root {
   color-scheme: dark;
+  --ink-950: 8 8 8; --ink-900: 13 13 13; --ink-850: 17 17 17;
+  --ink-800: 22 22 22; --ink-700: 29 29 29; --ink-600: 38 38 38;
+  --gold: 214 181 109; --gold-light: 232 214 163; --gold-soft: 191 164 106;
+  --gold-deep: 143 116 64; --gold-muted: 110 90 52;
+  --cream: 245 241 232; --mist: 165 165 165; --white: 255 255 255;
+}
+
+html.light {
+  color-scheme: light;
+  --ink-950: 246 250 246; --ink-900: 255 255 255; --ink-850: 255 255 255;
+  --ink-800: 233 245 233; --ink-700: 218 238 218; --ink-600: 190 224 190;
+  --gold: 22 163 74; --gold-light: 21 128 61; --gold-soft: 34 197 94;
+  --gold-deep: 20 83 45; --gold-muted: 96 158 110;
+  --cream: 17 44 27; --mist: 86 118 92; --white: 28 58 40;
 }
 
 html {
@@ -14,9 +28,15 @@ html {
 
 body {
   @apply bg-ink-950 text-cream font-sans antialiased;
+  transition: background-color 0.4s ease, color 0.4s ease;
   background-image:
     radial-gradient(1200px 600px at 80% -10%, rgba(214, 181, 109, 0.06), transparent 60%),
     radial-gradient(900px 500px at -10% 30%, rgba(214, 181, 109, 0.04), transparent 60%);
+}
+html.light body {
+  background-image:
+    radial-gradient(1200px 600px at 80% -10%, rgba(34, 197, 94, 0.07), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgba(34, 197, 94, 0.05), transparent 60%);
 }
 
 ::selection {
@@ -78,3 +98,14 @@ body {
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(214, 181, 109, 0.5), transparent);
 }
+
+html.light .text-gold-gradient {
+  background: linear-gradient(120deg, #15803d 0%, #22c55e 50%, #166534 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+html.light .divider-gold {
+  background: linear-gradient(90deg, transparent, rgba(22, 163, 74, 0.4), transparent);
+}
+html.light ::-webkit-scrollbar-track { background: #eef7ee; }
+html.light ::-webkit-scrollbar-thumb { background: #bcd8bc; border-color: #eef7ee; }

@@ -1,26 +1,21 @@
 /** @type {import('tailwindcss').Config} */
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
         ink: {
-          950: '#080808',
-          900: '#0d0d0d',
-          850: '#111111',
-          800: '#161616',
-          700: '#1d1d1d',
-          600: '#262626',
+          950: v('ink-950'), 900: v('ink-900'), 850: v('ink-850'),
+          800: v('ink-800'), 700: v('ink-700'), 600: v('ink-600'),
         },
         gold: {
-          DEFAULT: '#D6B56D',
-          light: '#E8D6A3',
-          soft: '#BFA46A',
-          deep: '#8f7440',
-          muted: '#6e5a34',
+          DEFAULT: v('gold'), light: v('gold-light'), soft: v('gold-soft'),
+          deep: v('gold-deep'), muted: v('gold-muted'),
         },
-        cream: '#F5F1E8',
-        mist: '#A5A5A5',
+        cream: v('cream'),
+        mist: v('mist'),
+        white: v('white'),
       },
       fontFamily: {
         display: ['"Playfair Display"', 'Georgia', 'serif'],

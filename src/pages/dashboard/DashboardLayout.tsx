@@ -9,6 +9,7 @@ import {
 import { useSkillSwap } from '../../store/SkillSwapContext'
 import { Avatar } from '../../components/ui'
 import { AIAssistant } from '../../components/AIAssistant'
+import ThemeToggle from '../../components/ThemeToggle'
 import { cn, timeAgo } from '../../lib/utils'
 
 const NAV_SECTIONS: { title: string; items: { to: string; label: string; icon: any; end?: boolean; badge?: string }[] }[] = [
@@ -153,6 +154,7 @@ export default function DashboardLayout() {
               <MemberSwitcher />
             </div>
             <div className="flex items-center gap-2">
+              <ThemeToggle className="hidden sm:flex" />
               <Link
                 to="/app/wallet"
                 className="chip hidden !border-gold/40 !bg-gold/[0.07] !text-gold-light transition hover:brightness-125 sm:inline-flex"

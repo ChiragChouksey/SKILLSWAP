@@ -10,6 +10,7 @@ import { Hero3D } from '../components/Hero3D'
 import { SkillCard } from '../components/SkillCard'
 import { BookingModal } from '../components/BookingModal'
 import { ImageReveal, ImageSwap } from '../components/ImageReveal'
+import ThemeToggle from '../components/ThemeToggle'
 import { CATEGORIES } from '../lib/utils'
 import type { Offer } from '../types'
 
@@ -84,6 +85,7 @@ export default function Landing() {
           </div>
 
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <Link to="/auth" className="hidden text-xs text-mist transition hover:text-gold-light sm:inline-flex">Sign in</Link>
             <Link to="/app" className="btn-gold hidden !px-5 !py-2 text-xs sm:inline-flex">Evaluator Demo Access</Link>
             <button
