@@ -13,7 +13,7 @@ import { cn } from '../lib/utils'
  *  - scale-105           : subtle zoom on the incoming image (remove if unwanted)
  */
 const ENTER_PX = 80
-const LEAVE_PX = 140
+const LEAVE_PX = 95
 
 export function ProximitySwap({ a, b, alt, className }: { a: string; b: string; alt: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -45,7 +45,7 @@ export function ProximitySwap({ a, b, alt, className }: { a: string; b: string; 
     return () => { window.removeEventListener('mousemove', onMove); cancelAnimationFrame(raf) }
   }, [])
 
-  const fade = reduced ? 'transition-none' : 'transition-all duration-500 ease-in-out'
+  const fade = reduced ? 'transition-none' : 'transition-all duration-400 ease-in-out'
 
   return (
     <div ref={ref} className={cn('relative overflow-hidden rounded-2xl bg-ink-800', className)}>
