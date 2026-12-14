@@ -9,7 +9,8 @@ import { useSkillSwap } from '../store/SkillSwapContext'
 import { Hero3D } from '../components/Hero3D'
 import { SkillCard } from '../components/SkillCard'
 import { BookingModal } from '../components/BookingModal'
-import { ImageReveal, ImageSwap } from '../components/ImageReveal'
+import { ImageSwap } from '../components/ImageReveal'
+import { ProximitySwap } from '../components/ProximitySwap'
 import ThemeToggle from '../components/ThemeToggle'
 import { CATEGORIES } from '../lib/utils'
 import type { Offer } from '../types'
@@ -212,7 +213,7 @@ export default function Landing() {
             <p className="text-xs text-mist/70">Move your cursor across the image — tap on mobile.</p>
           </motion.div>
           <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.1 }}>
-            <ImageReveal a={IMG.campusA} b={IMG.campusB} alt="Students learning together on campus" className="h-[300px] sm:h-[420px] lg:h-[480px]" />
+            <ProximitySwap a={IMG.campusA} b={IMG.campusB} alt="Students learning together on campus" className="h-[300px] sm:h-[420px] lg:h-[480px]" />
           </motion.div>
         </div>
       </section>
@@ -388,7 +389,7 @@ export default function Landing() {
           <div className="absolute left-1/2 top-1/2 h-[500px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/[0.07] blur-[110px]" />
         </div>
         <motion.div {...fadeUp} className="relative mx-auto mb-10 max-w-5xl px-5 lg:px-8">
-          <ImageReveal a={IMG.campusB} b={IMG.campusA} alt="Graduation — skills exchanged" className="h-[280px] sm:h-[360px]" />
+          <ProximitySwap a={IMG.campusB} b={IMG.campusA} alt="Graduation — skills exchanged" className="h-[280px] sm:h-[360px]" />
         </motion.div>
         <motion.div {...fadeUp} className="relative mx-auto max-w-3xl px-5 text-center lg:px-8">
           <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gold/10 text-gold ring-1 ring-gold/30">
