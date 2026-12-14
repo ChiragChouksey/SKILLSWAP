@@ -9,7 +9,31 @@ import { useSkillSwap } from '../store/SkillSwapContext'
 import { Hero3D } from '../components/Hero3D'
 import { SkillCard } from '../components/SkillCard'
 import { BookingModal } from '../components/BookingModal'
+import { ImageReveal, ImageSwap } from '../components/ImageReveal'
+import { CATEGORIES } from '../lib/utils'
 import type { Offer } from '../types'
+
+const U = (id: string, w = 1200) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`
+const IMG = {
+  campusA: U('photo-1522202176988-66273c2fd55f', 1600),
+  campusB: U('photo-1523240795612-9a054b0db644', 1600),
+  learnA: U('photo-1516321318423-f06f85e504b3'),
+  learnB: U('photo-1503676260728-1c00da094a0b'),
+  teachA: U('photo-1524178232363-1fb2b075b655'),
+  teachB: U('photo-1546410531-bb4caa6b424d'),
+  cat: {
+    Programming: [U('photo-1461749280684-dccba630e2f6', 800), U('photo-1555066931-4365d14bab8c', 800)],
+    Design: [U('photo-1561070791-2526d30994b5', 800), U('photo-1561070791-36c11767b26a', 800)],
+    'Data & AI': [U('photo-1551288049-bebda4e38f71', 800), U('photo-1518186285589-2f7649de83e0', 800)],
+    Business: [U('photo-1552664730-d307ca884978', 800), U('photo-1542744173-8e7e53415bb0', 800)],
+    Languages: [U('photo-1456513080510-7bf3a84b82f8', 800), U('photo-1546410531-bb4caa6b424d', 800)],
+    'Creative Arts': [U('photo-1513364776144-60967b0f800f', 800), U('photo-1460661419201-fd4cecdf8a8b', 800)],
+  } as Record<string, [string, string]>,
+}
+const HOW_IMGS: [string, string][] = [
+  [IMG.learnA, IMG.learnB], [IMG.cat.Programming[0], IMG.cat.Programming[1]],
+  [IMG.cat['Data & AI'][0], IMG.cat['Data & AI'][1]], [IMG.teachA, IMG.teachB],
+]
 
 const fadeUp = {
   initial: { opacity: 0, y: 28 },
@@ -153,10 +177,19 @@ export default function Landing() {
             className="relative h-[380px] sm:h-[480px] lg:h-[620px]"
           >
             <Hero3D className="h-full w-full" />
-            <div className="pointer-events-none absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-ink-900/70 px-4 py-1.5 text-[11px] text-mist backdrop-blur">
+            <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-ink-900/70 px-4 py-1.5 text-[11px] text-mist backdrop-blur">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold" />
               Live 3D · drag-free cinematic render
             </div>
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.9 }}
+              className="absolute -bottom-8 right-0 hidden w-56 xl:block"
+            >
+              <ImageReveal a={IMG.campusA} b={IMG.campusB} alt="Students swapping skills" className="h-36 w-full shadow-card" />
+              <p className="mt-2 text-center text-[10px] uppercase tracking-widest text-mist/60">Move your cursor — campus life, revealed</p>
+            </motion.div>
           </motion.div>
         </div>
 
@@ -170,6 +203,24 @@ export default function Landing() {
           <span className="text-[10px] uppercase tracking-[0.2em]">Scroll</span>
           <ChevronDown size={16} />
         </motion.a>
+      </section>
+
+      {/* --------------------- INTERACTIVE REVEAL BANNER --------------------- */}
+      <section className="relative py-14">
+        <div className="mx-auto max-w-7xl px-5 lg:px-8">
+          <motion.div {...fadeUp} className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="chip mb-3">CAMPUS IN ACTION</p>
+              <h2 className="font-display text-2xl font-semibold text-cream sm:text-3xl">
+                Hover to <span className="text-gold-gradient">reveal</span> the swap
+              </h2>
+            </div>
+            <p className="text-xs text-mist/70">Move your cursor across the image — tap on mobile.</p>
+          </motion.div>
+          <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.1 }}>
+            <ImageReveal a={IMG.campusA} b={IMG.campusB} alt="Students learning together on campus" className="h-[300px] sm:h-[420px] lg:h-[480px]" />
+          </motion.div>
+        </div>
       </section>
 
       {/* ------------------------------ STATS ------------------------------ */}
@@ -230,6 +281,10 @@ export default function Landing() {
                 </div>
                 <h3 className="font-display text-lg font-semibold text-cream">{s.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-mist">{s.text}</p>
+                <div className="relative mt-4 h-24 overflow-hidden rounded-lg border border-white/5">
+                  <img src={HOW_IMGS[i][0]} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-all duration-700 group-hover:scale-110 group-hover:opacity-0" />
+                  <img src={HOW_IMGS[i][1]} alt="" loading="lazy" className="absolute inset-0 h-full w-full scale-105 object-cover opacity-0 transition-all duration-700 group-hover:scale-100 group-hover:opacity-100" />
+                </div>
               </motion.div>
             ))}
           </div>
@@ -251,6 +306,17 @@ export default function Landing() {
               View all skills <ArrowRight size={14} />
             </Link>
           </motion.div>
+          <div className="mb-8 grid grid-cols-3 gap-3 sm:grid-cols-6">
+            {CATEGORIES.map((c) => {
+              const [a, b] = IMG.cat[c] ?? [IMG.campusA, IMG.campusB]
+              return (
+                <Link key={c} to="/app/marketplace" className="card group overflow-hidden !p-0">
+                  <ImageSwap a={a} b={b} alt={c} className="h-20 sm:h-24" imgClassName="transition-transform duration-700 group-hover:scale-110" />
+                  <p className="px-3 py-2.5 text-center text-[11px] font-medium text-cream/90 transition group-hover:text-gold-light">{c}</p>
+                </Link>
+              )
+            })}
+          </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((o, i) => (
               <motion.div key={o.id} {...fadeUp} transition={{ ...fadeUp.transition, delay: i * 0.06 }}>
@@ -327,6 +393,9 @@ export default function Landing() {
         <div className="pointer-events-none absolute inset-0">
           <div className="absolute left-1/2 top-1/2 h-[500px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/[0.07] blur-[110px]" />
         </div>
+        <motion.div {...fadeUp} className="relative mx-auto mb-10 max-w-5xl px-5 lg:px-8">
+          <ImageReveal a={IMG.campusB} b={IMG.campusA} alt="Graduation — skills exchanged" className="h-[280px] sm:h-[360px]" />
+        </motion.div>
         <motion.div {...fadeUp} className="relative mx-auto max-w-3xl px-5 text-center lg:px-8">
           <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gold/10 text-gold ring-1 ring-gold/30">
             <LayoutDashboard size={24} />
